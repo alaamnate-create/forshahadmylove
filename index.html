@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شهد ❤️</title>
+
+<style>
+*{box-sizing:border-box;font-family:"Cairo", sans-serif;}
+
+body{
+  margin:0;
+  height:100vh;
+  background:url("bg.jpg") no-repeat center center fixed;
+  background-size:cover;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+
+.hidden{display:none;}
+
+.box{
+  background:#ffb6c1;
+  padding:35px;
+  border-radius:30px;
+  text-align:center;
+  width:90%;
+  max-width:650px;
+}
+
+img.question-img{
+  max-width:100%;
+  border-radius:25px;
+  margin-bottom:20px;
+}
+
+h2{
+  font-size:32px;
+  margin-bottom:25px;
+  color:#800000;
+}
+
+button{
+  padding:16px 35px;
+  margin:12px;
+  font-size:24px;
+  border:none;
+  border-radius:40px;
+  background:#ffc0cb;
+  cursor:pointer;
+}
+
+button:hover{background:#ff9db0;}
+
+#heartImg{
+  width:240px;
+  cursor:pointer;
+  animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.15);}
+  100%{transform:scale(1);}
+}
+
+#floatingHearts{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:9999;
+}
+
+.heart{
+  position:absolute;
+  width:30px;
+  height:30px;
+  background:url("heart_small.png") no-repeat center;
+  background-size:contain;
+  animation:floatUp linear forwards;
+}
+
+@keyframes floatUp{
+  from{transform:translateY(100vh);opacity:1;}
+  to{transform:translateY(-120vh);opacity:0;}
+}
+
+#poem{
+  white-space:pre-line;
+  font-size:24px;
+  line-height:1.9;
+}
+
+#nextBtn{
+  display:none;
+  margin-top:25px;
+  font-size:26px;
+}
+
+#finalMsg{
+  display:none;
+  margin-top:20px;
+  color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="clickSound" src="click.mp3"></audio>
+<audio id="poemSound" src="poem.mp3"></audio>
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<div id="questionBox" class="box">
+  <img id="qImg" class="question-img">
+  <h2 id="qText"></h2>
+  <div id="answers"></div>
+</div>
+
+<div id="heartBox" class="box hidden">
+  <img id="heartImg" src="heart.png">
+  <h2>اضغطي على القلب ❤️</h2>
+</div>
+
+<div id="floatingHearts"></div>
+
+<div id="poemBox" class="box hidden">
+  <div id="poem"></div>
+  <button id="nextBtn">التالي</button>
+  <div id="finalMsg">أحبج من كل قلبي 🤍</div>
+</div>
+
+<script>
+const clickSound = document.getElementById("clickSound");
+const bgMusic = document.getElementById("bgMusic");
+const poemSound = document.getElementById("poemSound");
+
+const questionBox = document.getElementById("questionBox");
+const heartBox = document.getElementById("heartBox");
+const poemBox = document.getElementById("poemBox");
+const qImg = document.getElementById("qImg");
+const qText = document.getElementById("qText");
+const answers = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+const finalMsg = document.getElementById("finalMsg");
+const poem = document.getElementById("poem");
+
+let musicStarted = false;
+
+function play(sound){
+  sound.currentTime = 0;
+  sound.play();
+}
+
+const questions = [
+ {text:"عندي سؤال…", img:"q1.png", answers:[{text:"تفضل", action:"next"}]},
+ {text:"تحبين أبو الحسن لو لا؟", img:"q1.png", answers:[
+   {text:"نعم", action:"next"},
+   {text:"لا", action:"force"}]},
+ {text:"تتزوجيني", img:"q2.png", answers:[
+   {text:"نعم", action:"next"},
+   {text:"نعم", action:"next"}]},
+ {text:"متأكدة؟", img:"q3.png", answers:[
+   {text:"نعم", action:"end"},
+   {text:"نعم", action:"end"}]}
+];
+
+let index = 0;
+
+function typeText(el,text,speed=45){
+  el.innerHTML="";
+  let i=0;
+  const t=setInterval(()=>{
+    el.innerHTML += text[i] || "";
+    i++;
+    if(i>=text.length) clearInterval(t);
+  },speed);
+}
+
+function showQuestion(){
+  const q = questions[index];
+  qImg.src = q.img;
+  typeText(qText, q.text);
+  answers.innerHTML="";
+  q.answers.forEach(a=>{
+    const b=document.createElement("button");
+    b.innerText=a.text;
+    b.onclick=()=>{
+      play(clickSound);
+      handle(a.action);
+    };
+    answers.appendChild(b);
+  });
+}
+
+function handle(action){
+  if(action==="next"){
+    if(!musicStarted){
+      bgMusic.play();
+      musicStarted=true;
+    }
+    index++;
+    showQuestion();
+  }
+
+  if(action==="force"){
+    qImg.src="force.png";
+    typeText(qText,"هسه غصبا عليج راح تحبيني 😌",65);
+    answers.innerHTML="";
+    setTimeout(()=>{index++;showQuestion();},3500);
+  }
+
+  if(action==="end"){
+    bgMusic.pause();
+    questionBox.classList.add("hidden");
+    heartBox.classList.remove("hidden");
+  }
+}
+
+function createHeart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=(3+Math.random()*3)+"s";
+  document.getElementById("floatingHearts").appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}
+
+function startHearts(){
+  setInterval(createHeart,400);
+}
+
+/* ===== الشعر الكامل الجديد ===== */
+
+function showPoemWithTiming(){
+
+  const lines = [
+    {time:0, text:"شهد…\n"},
+{time:4, text:"يا فائضَ الحُسنِ الذي أربكَ المعاني\n"},
+    {time:7, text:"وأتعبَ البلاغةَ حين حاولتُ أن أصفكِ\n"},
+    {time:11, text:"يا ابتسامةً لو مرّت على قلبٍ مكسور\n"},
+    {time:14, text:"لأعادتهُ طفلاً يركضُ نحو الفرح\n\n"},
+    {time:16, text:"أنا لا أقول أحبكِ\n"},
+    {time:17, text:"لأن الحبَّ كلمةٌ قصيرة\n"},
+    {time:20, text:"وأنتِ وطنٌ…\n"},
+    {time:24, text:"والوطن لا يُختصرُ بكلمة\n\n"},
+    {time:27, text:"أحبكِ لأنكِ الهدوءُ بعد فوضاي\n"},
+    {time:29, text:"والطمأنينةُ بعد خوفي\n"},
+    {time:31, text:"والنورُ الذي لا ينطفئ\n"},
+    {time:35, text:"حتى حين أُغمض عيني\n\n"},
+    {time:36, text:"شهد…\n"},
+    {time:39, text:"لو جمعوا جمالَ الأرضِ كلّه\n"},
+    {time:43, text:"ما بلغوا نصفَ حضوركِ في قلبي\n"},
+    {time:44, text:"ولو خيّروني بين الدنيا كلّها\n"},
+    {time:48, text:"وبين دقيقةٍ أكون فيها بقربكِ\n"},
+    {time:51, text:"لاخترتُكِ… دون أن أفكر\n\n"},
+    {time:53, text:"أنتِ ليست صدفة\n"},
+    {time:55, text:"ولا مرورَ عابر\n"},
+    {time:56, text:"أنتِ دعوةٌ قديمة\n"},
+    {time:58, text:"استجابها اللهُ أخيراً\n\n"},
+    {time:60, text:"حين أقول اسمكِ\n"},
+    {time:63, text:"يتبدّلُ الصوتُ في صدري\n"},
+    {time:65, text:"ويصيرُ العالمُ ألين\n\n"},
+    {time:66, text:"شهد…\n"},
+    {time:67, text:"يا أقربَ من نبضي\n"},
+    {time:69, text:"وأدفأَ من يدي\n"},
+    {time:70, text:"أحبكِ\n"},
+    {time:72, text:"حباً لا يُقاس بالسنين\n"},
+    {time:74, text:"ولا يُقارن بأحد\n"},
+    {time:75, text:"أحبكِ\n"},
+    {time:77, text:"لأنكِ أنتِ\n"},
+    {time:78, text:"ولأن قلبي اختاركِ\n"},
+    {time:78, text:"مرةً\n"},
+    {time:79, text:"وكلَّ مرة 🤍"}
+  ];
+
+  poem.innerHTML = "";
+  poemSound.play();
+
+  poemSound.ontimeupdate = () => {
+    const current = poemSound.currentTime;
+    lines.forEach(line=>{
+      if(current >= line.time && !line.shown){
+        poem.innerHTML += line.text;
+        line.shown = true;
+      }
+    });
+  };
+}
+
+document.getElementById("heartImg").onclick = ()=>{
+  play(clickSound);
+  heartBox.classList.add("hidden");
+  poemBox.classList.remove("hidden");
+  startHearts();
+  nextBtn.style.display="inline-block";
+  finalMsg.style.display="block";
+  showPoemWithTiming();
+};
+
+nextBtn.onclick=()=>{
+  window.location.href="final.html";
+};
+
+showQuestion();
+</script>
+
+</body>
+</html>
